@@ -12,7 +12,7 @@ export default async function OwnerLayout({
     <WorkspaceShell
       fullName={profile.full_name}
       isAdmin
-      role={profile.role}
+      role={profile.access_level}
     >
       {children}
     </WorkspaceShell>

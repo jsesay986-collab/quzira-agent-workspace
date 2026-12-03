@@ -4,11 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { employeeSignOut } from "@/app/dashboard/actions";
+import type { AccessLevel } from "@/lib/auth/roles";
 
 export const employeeNavigation = [
   { label: "Dashboard", icon: "home" },
   { label: "My attendance", icon: "clock" },
   { label: "My schedule", icon: "calendar" },
+  { label: "My leave", icon: "calendar" },
   { label: "Customer support", icon: "headset" },
   { label: "Knowledge base", icon: "book" },
   { label: "Announcements", icon: "megaphone" },
@@ -112,6 +114,9 @@ export function WorkspaceIcon({
 const administrationNavigation = [
   { href: "/owner/employees", label: "Employee management", icon: "users" },
   { href: "/owner/invitations", label: "Invitations", icon: "mail" },
+  { href: "/owner/attendance", label: "Attendance", icon: "clock" },
+  { href: "/owner/schedules", label: "Schedules", icon: "calendar" },
+  { href: "/owner/leave-requests", label: "Leave requests", icon: "mail" },
 ] as const;
 
 export default function WorkspaceShell({
@@ -123,7 +128,7 @@ export default function WorkspaceShell({
   onSelectSection,
 }: {
   fullName: string | null;
-  role: string;
+  role: AccessLevel;
   isAdmin: boolean;
   children: ReactNode;
   activeSection?: string;
@@ -135,6 +140,12 @@ export default function WorkspaceShell({
     ? "Employee management"
     : pathname.startsWith("/owner/invitations")
       ? "Invitations"
+      : pathname.startsWith("/owner/attendance")
+        ? "Attendance"
+        : pathname.startsWith("/owner/schedules")
+          ? "Schedules"
+          : pathname.startsWith("/owner/leave-requests")
+            ? "Leave requests"
       : "Dashboard";
   const active = activeSection ?? routeSection;
 

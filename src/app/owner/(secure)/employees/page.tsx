@@ -15,13 +15,36 @@ export default async function EmployeesPage({
   const { data: employees, error } = await supabase
     .from("employees")
     .select(
-      "id, employee_id, full_name, email, phone, department, job_position, assigned_team, role, status, created_at",
+      "id, auth_user_id, employee_id, full_name, email, phone, department, job_position, assigned_team, role, status, created_at",
     )
     .order("created_at", { ascending: false });
 
   if (error) {
     throw new Error("Employee records could not be loaded.");
   }
+
+  const authUserIds = [
+    ...new Set(
+      (employees ?? [])
+        .map((employee) => employee.auth_user_id)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ];
+  const { data: profiles, error: profilesError } = authUserIds.length
+    ? await supabase
+        .from("profiles")
+        .select("id, access_level")
+        .in("id", authUserIds)
+    : { data: [], error: null };
+
+  if (profilesError) {
+    console.error("Employee access levels could not be loaded:", profilesError.code);
+    throw new Error("Employee access levels could not be loaded.");
+  }
+
+  const accessByUserId = new Map(
+    (profiles ?? []).map((profile) => [profile.id, profile.access_level]),
+  );
 
   return (
     <>
@@ -132,7 +155,7 @@ export default async function EmployeesPage({
                           />
                         </label>
                         <label className="text-[10px] font-medium text-slate-500">
-                          Role
+                          Job function
                           <select
                             className="mt-1 block h-8 w-full rounded border border-slate-300 bg-white px-2 text-xs text-slate-800"
                             defaultValue={employee.role}
@@ -144,6 +167,23 @@ export default async function EmployeesPage({
                                 {EMPLOYEE_ROLE_LABELS[role]}
                               </option>
                             ))}
+                          </select>
+                        </label>
+                        <label className="text-[10px] font-medium text-slate-500">
+                          Access level
+                          <select
+                            className="mt-1 block h-8 w-full rounded border border-slate-300 bg-white px-2 text-xs text-slate-800"
+                            defaultValue={
+                              employee.auth_user_id
+                                ? accessByUserId.get(employee.auth_user_id) ??
+                                  "employee"
+                                : "employee"
+                            }
+                            name="accessLevel"
+                            required
+                          >
+                            <option value="employee">Employee</option>
+                            <option value="administrator">Administrator</option>
                           </select>
                         </label>
                         <label className="text-[10px] font-medium text-slate-500">

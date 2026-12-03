@@ -135,7 +135,7 @@ export default async function AddEmployeePage({
             />
           </label>
           <label className="text-sm font-medium text-slate-700">
-            Employee role <span aria-hidden="true">*</span>
+            Job function <span aria-hidden="true">*</span>
             <select
               className="mt-2 block h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm"
               defaultValue="customer_service_agent"
@@ -166,7 +166,9 @@ export default async function AddEmployeePage({
         </div>
         <p className="mt-4 text-xs leading-5 text-slate-500">
           The employee receives a verification email and sets their own
-          password. This form cannot grant Super Administrator access.
+          password.           Job function does not change account permissions. Employees receive
+          employee access; administrator access is assigned through the
+          protected database initialization.
         </p>
       </form>
     </>

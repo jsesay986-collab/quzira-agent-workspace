@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { hasSupabasePublicConfig } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { ACCESS_LEVELS } from "@/lib/auth/roles";
 
 export async function requireActiveEmployee() {
   await connection();
@@ -28,7 +29,7 @@ export async function requireActiveEmployee() {
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("id, full_name, role, status")
+    .select("id, full_name, access_level, status")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -38,7 +39,11 @@ export async function requireActiveEmployee() {
     redirect("/login?error=database-setup");
   }
 
-  if (!profile || profile.status !== "active") {
+  if (
+    !profile ||
+    !ACCESS_LEVELS.includes(profile.access_level) ||
+    profile.status !== "active"
+  ) {
     await supabase.auth.signOut();
     redirect("/login?error=approval-required");
   }
@@ -49,7 +54,7 @@ export async function requireActiveEmployee() {
 export async function requireAdministrator() {
   const context = await requireActiveEmployee();
 
-  if (context.profile.role !== "super_administrator") {
+  if (context.profile.access_level !== "administrator") {
     redirect("/dashboard");
   }
 

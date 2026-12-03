@@ -1,3 +1,7 @@
+export const ACCESS_LEVELS = ["administrator", "employee"] as const;
+
+export type AccessLevel = (typeof ACCESS_LEVELS)[number];
+
 export const EMPLOYEE_ROLES = [
   "operations_manager",
   "team_leader",

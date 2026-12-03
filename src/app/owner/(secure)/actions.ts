@@ -1,8 +1,9 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { redirect } from "next/navigation";
-import { EMPLOYEE_ROLES } from "@/lib/auth/roles";
+import { ACCESS_LEVELS, EMPLOYEE_ROLES } from "@/lib/auth/roles";
 import { requireAdministrator } from "@/lib/auth/owner";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
@@ -29,11 +30,23 @@ const employeeInvitationSchema = z.object({
 const employeeAccessSchema = z.object({
   employeeRecordId: z.string().uuid(),
   status: z.enum(["active", "suspended", "deactivated"]),
+  accessLevel: z.enum(ACCESS_LEVELS),
   role: z.enum(EMPLOYEE_ROLES),
   department: z.string().trim().min(2).max(100),
   jobPosition: z.string().trim().min(2).max(100),
   assignedTeam: z.string().trim().max(100),
 });
+
+const workScheduleSchema = z
+  .object({
+    userId: z.string().uuid(),
+    startsAt: z.string().refine((value) => Number.isFinite(Date.parse(value))),
+    endsAt: z.string().refine((value) => Number.isFinite(Date.parse(value))),
+    breakMinutes: z.coerce.number().int().min(0).max(480),
+    team: z.string().trim().max(100),
+    notes: z.string().trim().max(2000),
+  })
+  .refine((schedule) => Date.parse(schedule.endsAt) > Date.parse(schedule.startsAt));
 
 export async function createEmployeeInvitation(formData: FormData) {
   const parsed = employeeInvitationSchema.safeParse({
@@ -162,6 +175,7 @@ export async function updateEmployeeAccess(formData: FormData) {
   const parsed = employeeAccessSchema.safeParse({
     employeeRecordId: formData.get("employeeRecordId"),
     status: formData.get("status"),
+    accessLevel: formData.get("accessLevel"),
     role: formData.get("role"),
     department: formData.get("department"),
     jobPosition: formData.get("jobPosition"),
@@ -173,10 +187,11 @@ export async function updateEmployeeAccess(formData: FormData) {
   }
 
   const { supabase } = await requireAdministrator();
-  const { error } = await supabase.rpc("owner_update_employee_access", {
+  const { error } = await supabase.rpc("admin_update_employee_access", {
     p_employee_record_id: parsed.data.employeeRecordId,
     p_status: parsed.data.status,
-    p_role: parsed.data.role,
+    p_access_level: parsed.data.accessLevel,
+    p_job_function: parsed.data.role,
     p_department: parsed.data.department,
     p_job_position: parsed.data.jobPosition,
     p_assigned_team: parsed.data.assignedTeam,
@@ -187,4 +202,90 @@ export async function updateEmployeeAccess(formData: FormData) {
   }
 
   redirect("/owner/employees?message=updated");
+}
+
+export async function createWorkSchedule(formData: FormData) {
+  const parsed = workScheduleSchema.safeParse({
+    userId: formData.get("userId"),
+    startsAt: formData.get("startsAt"),
+    endsAt: formData.get("endsAt"),
+    breakMinutes: formData.get("breakMinutes"),
+    team: formData.get("team") ?? "",
+    notes: formData.get("notes") ?? "",
+  });
+
+  if (!parsed.success) {
+    redirect("/owner/schedules?error=invalid");
+  }
+
+  const { supabase } = await requireAdministrator();
+  const { error } = await supabase.rpc("admin_create_work_schedule", {
+    p_user_id: parsed.data.userId,
+    p_starts_at: parsed.data.startsAt,
+    p_ends_at: parsed.data.endsAt,
+    p_break_minutes: parsed.data.breakMinutes,
+    p_team: parsed.data.team || null,
+    p_notes: parsed.data.notes || null,
+  });
+
+  if (error) {
+    console.error("Schedule creation failed:", error.code);
+    redirect("/owner/schedules?error=save");
+  }
+
+  revalidatePath("/owner/schedules");
+  revalidatePath("/dashboard");
+  redirect("/owner/schedules?message=created");
+}
+
+export async function deleteWorkSchedule(formData: FormData) {
+  const scheduleId = z.string().uuid().safeParse(formData.get("scheduleId"));
+  if (!scheduleId.success) {
+    redirect("/owner/schedules?error=invalid");
+  }
+
+  const { supabase } = await requireAdministrator();
+  const { error } = await supabase.rpc("admin_delete_work_schedule", {
+    p_schedule_id: scheduleId.data,
+  });
+
+  if (error) {
+    console.error("Schedule cancellation failed:", error.code);
+    redirect("/owner/schedules?error=delete");
+  }
+
+  revalidatePath("/owner/schedules");
+  revalidatePath("/dashboard");
+  redirect("/owner/schedules?message=deleted");
+}
+
+export async function reviewLeaveRequest(formData: FormData) {
+  const parsed = z
+    .object({
+      requestId: z.string().uuid(),
+      decision: z.enum(["approved", "rejected"]),
+    })
+    .safeParse({
+      requestId: formData.get("requestId"),
+      decision: formData.get("decision"),
+    });
+
+  if (!parsed.success) {
+    redirect("/owner/leave-requests?error=invalid");
+  }
+
+  const { supabase } = await requireAdministrator();
+  const { error } = await supabase.rpc("admin_review_leave_request", {
+    p_request_id: parsed.data.requestId,
+    p_decision: parsed.data.decision,
+  });
+
+  if (error) {
+    console.error("Leave review failed:", error.code);
+    redirect("/owner/leave-requests?error=review");
+  }
+
+  revalidatePath("/owner/leave-requests");
+  revalidatePath("/dashboard");
+  redirect("/owner/leave-requests?message=reviewed");
 }
