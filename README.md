@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# QUZIRA Agent Workspace
 
-## Getting Started
+Internal employee workspace with an owner-only administration area, Supabase
+email/password authentication, employee invitations, and owner approval.
 
-First, run the development server:
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Supabase setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Create a Supabase project and copy `.env.example` to `.env.local`.
+2. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   (or the legacy anon key), `NEXT_PUBLIC_SITE_URL`, and
+   `SUPABASE_SERVICE_ROLE_KEY`. The service-role key is server-only; never add
+   a `NEXT_PUBLIC_` prefix to it.
+3. Apply `supabase/migrations/20261203094500_owner_auth_and_invitations.sql`
+   to the project before deploying.
+4. In Supabase Auth, enable email/password, require email confirmation, disable
+   public sign-ups, and configure a production SMTP provider. Set the Auth Site
+   URL and allow `${NEXT_PUBLIC_SITE_URL}/auth/callback` as a redirect URL.
+5. Create/invite `jsesay986@gmail.com` from the Supabase dashboard, verify the
+   mailbox, then sign in at `/owner/login`. The first verified owner sign-in
+   initializes the unique owner record in the database.
+6. Add the same environment variables to Vercel. Add each production or preview
+   site URL to Supabase Auth's allowed redirect URLs.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Only the owner can issue employee invitations. Supabase sends the verification
+email; invitees set their password and remain inactive until the owner approves
+their verified invitation in the owner panel.
 
-## Learn More
+## Validation
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Attendance, Tawk.to reporting, website analytics, schedules, and other workforce
+modules are not connected in this authentication/invitation stage.
