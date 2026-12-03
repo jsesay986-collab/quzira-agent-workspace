@@ -24,14 +24,19 @@ npm run dev
    public sign-ups, and configure a production SMTP provider. Set the Auth Site
    URL and allow `${NEXT_PUBLIC_SITE_URL}/auth/callback` as a redirect URL.
 4. Ensure the registered `jsesay986@gmail.com` Supabase Auth user has confirmed
-   their email. Check remote migration history before applying migrations.
-   Apply unapplied migrations in order:
+   their email. Before changing the database, run `supabase/verify_workspace.sql`
+   in the Supabase SQL Editor and inspect the migration history and existing
+   tables/policies. Apply only migrations that are not already recorded, in
+   order:
    `20261203094500_owner_auth_and_invitations.sql`,
    `20261203120000_unified_role_based_access.sql`, then
    `20261203140000_workforce_access_attendance_schedules_leave.sql`. The final
    migration adds the two access levels, audited attendance and break RPCs,
    schedules, and leave requests. It requires the confirmed administrator Auth
-   account and does not create a second profiles table.
+   account and does not create a second profiles table. Never rerun the initial
+   migration over an existing schema. If applying through SQL Editor, remember
+   that manual execution may not update Supabase CLI migration tracking; check
+   and reconcile history before a later CLI push.
 5. Sign in at `/login`. The administrator and employees use the same login and
    dashboard. Database RLS and server checks enforce administrator-only
    management and employee-owned records.
