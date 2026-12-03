@@ -1,39 +1,40 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { hasSupabasePublicConfig } from "@/lib/supabase/config";
+import { z } from "zod";
+import {
+  getSiteUrl,
+  hasSupabasePublicConfig,
+} from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export async function employeeLogin(formData: FormData) {
+const emailSchema = z.string().trim().email().max(254).transform((email) =>
+  email.toLowerCase(),
+);
+
+export async function unifiedLogin(formData: FormData) {
   if (!hasSupabasePublicConfig()) {
     redirect("/login?error=setup");
   }
 
-  const email = String(formData.get("email") ?? "")
-    .trim()
-    .toLowerCase();
+  const parsedEmail = emailSchema.safeParse(formData.get("email"));
   const password = String(formData.get("password") ?? "");
 
-  if (!email || password.length < 12) {
+  if (!parsedEmail.success || !password) {
     redirect("/login?error=credentials");
   }
 
+  const email = parsedEmail.data;
   const supabase = await createSupabaseServerClient();
-  const { error: signInError } = await supabase.auth.signInWithPassword({
+  const {
+    data: { user },
+    error: signInError,
+  } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
 
-  if (signInError) {
-    redirect("/login?error=credentials");
-  }
-
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError || !user) {
+  if (signInError || !user) {
     redirect("/login?error=credentials");
   }
 
@@ -44,6 +45,7 @@ export async function employeeLogin(formData: FormData) {
     .maybeSingle();
 
   if (profileError) {
+    await supabase.auth.signOut();
     throw new Error("Unable to verify employee account access.");
   }
 
@@ -52,9 +54,30 @@ export async function employeeLogin(formData: FormData) {
     redirect("/login?error=approval-required");
   }
 
-  if (profile.role === "super_administrator") {
-    redirect("/owner");
+  redirect("/dashboard");
+}
+
+export async function requestPasswordReset(formData: FormData) {
+  if (!hasSupabasePublicConfig() || !process.env.NEXT_PUBLIC_SITE_URL) {
+    redirect("/login?error=setup");
   }
 
-  redirect("/dashboard");
+  const parsedEmail = emailSchema.safeParse(formData.get("email"));
+  if (!parsedEmail.success) {
+    redirect("/login?error=reset-email");
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    parsedEmail.data,
+    {
+      redirectTo: `${getSiteUrl()}/auth/callback?next=/owner/reset-password`,
+    },
+  );
+
+  if (error) {
+    redirect("/login?error=reset");
+  }
+
+  redirect("/login?message=reset");
 }

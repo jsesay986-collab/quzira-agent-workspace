@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requirePlatformOwner } from "@/lib/auth/owner";
+import { requireAdministrator } from "@/lib/auth/owner";
 import { EMPLOYEE_ROLE_LABELS, EMPLOYEE_ROLES } from "@/lib/auth/roles";
 import { updateEmployeeAccess } from "../actions";
 
@@ -11,7 +11,7 @@ export default async function EmployeesPage({
   searchParams: Promise<{ error?: string; message?: string }>;
 }) {
   const { error: errorKey, message } = await searchParams;
-  const { supabase } = await requirePlatformOwner();
+  const { supabase } = await requireAdministrator();
   const { data: employees, error } = await supabase
     .from("employees")
     .select(

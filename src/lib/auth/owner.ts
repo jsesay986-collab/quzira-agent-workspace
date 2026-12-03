@@ -5,42 +5,6 @@ import { connection } from "next/server";
 import { hasSupabasePublicConfig } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export async function requirePlatformOwner() {
-  await connection();
-
-  if (!hasSupabasePublicConfig()) {
-    redirect("/owner/login?error=setup");
-  }
-
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError) {
-    throw new Error("Unable to verify the current Supabase session.");
-  }
-
-  if (!user || user.email?.toLowerCase() !== "jsesay986@gmail.com") {
-    redirect("/owner/login");
-  }
-
-  const { data: isOwner, error: ownerError } = await supabase.rpc(
-    "is_platform_owner",
-  );
-
-  if (ownerError) {
-    throw new Error("Unable to verify owner authorization.");
-  }
-
-  if (!isOwner) {
-    redirect("/login?error=owner-only");
-  }
-
-  return { supabase, user };
-}
-
 export async function requireActiveEmployee() {
   await connection();
 
@@ -78,4 +42,26 @@ export async function requireActiveEmployee() {
   }
 
   return { supabase, user, profile };
+}
+
+export async function requireAdministrator() {
+  const context = await requireActiveEmployee();
+
+  if (context.profile.role !== "super_administrator") {
+    redirect("/dashboard");
+  }
+
+  const { data: isAdmin, error: adminError } = await context.supabase.rpc(
+    "is_platform_admin",
+  );
+
+  if (adminError) {
+    throw new Error("Unable to verify administrator authorization.");
+  }
+
+  if (!isAdmin) {
+    redirect("/dashboard");
+  }
+
+  return context;
 }

@@ -1,13 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { OWNER_EMAIL } from "@/lib/auth/owner-identity";
 import { hasSupabasePublicConfig } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export async function saveOwnerPassword(formData: FormData) {
+export async function savePassword(formData: FormData) {
   if (!hasSupabasePublicConfig()) {
-    redirect("/owner/login?error=setup");
+    redirect("/login?error=setup");
   }
 
   const password = String(formData.get("password") ?? "");
@@ -26,9 +25,9 @@ export async function saveOwnerPassword(formData: FormData) {
   if (
     userError ||
     !user ||
-    user.email?.toLowerCase() !== OWNER_EMAIL
+    !user.email_confirmed_at
   ) {
-    redirect("/owner/login?error=credentials");
+    redirect("/login?error=link");
   }
 
   const { error } = await supabase.auth.updateUser({ password });
@@ -37,5 +36,5 @@ export async function saveOwnerPassword(formData: FormData) {
     redirect("/owner/reset-password?error=update");
   }
 
-  redirect("/owner/login?message=password-updated");
+  redirect("/login?message=password-updated");
 }

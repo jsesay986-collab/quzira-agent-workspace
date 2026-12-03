@@ -3,7 +3,7 @@ import {
   approveEmployeeInvitation,
   rejectEmployeeInvitation,
 } from "../actions";
-import { requirePlatformOwner } from "@/lib/auth/owner";
+import { requireAdministrator } from "@/lib/auth/owner";
 
 export const instant = false;
 
@@ -25,7 +25,7 @@ export default async function InvitationsPage({
   searchParams: Promise<{ error?: string; message?: string }>;
 }) {
   const { error: errorKey, message: messageKey } = await searchParams;
-  const { supabase } = await requirePlatformOwner();
+  const { supabase } = await requireAdministrator();
   const { data: invitations, error } = await supabase
     .from("invitations")
     .select(
@@ -82,7 +82,7 @@ export default async function InvitationsPage({
                 <th className="px-4 py-3 font-medium">Employee</th>
                 <th className="px-4 py-3 font-medium">Invitation status</th>
                 <th className="px-4 py-3 font-medium">Created</th>
-                <th className="px-4 py-3 font-medium">Owner action</th>
+                <th className="px-4 py-3 font-medium">Administrator action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

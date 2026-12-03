@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { EMPLOYEE_ROLES } from "@/lib/auth/roles";
-import { requirePlatformOwner } from "@/lib/auth/owner";
+import { requireAdministrator } from "@/lib/auth/owner";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   getSiteUrl,
@@ -53,7 +53,7 @@ export async function createEmployeeInvitation(formData: FormData) {
     redirect(`/owner/employees/new?error=${field}`);
   }
 
-  const { supabase } = await requirePlatformOwner();
+  const { supabase } = await requireAdministrator();
   if (!hasSupabaseAdminConfig() || !process.env.NEXT_PUBLIC_SITE_URL) {
     redirect("/owner/employees/new?error=configuration");
   }
@@ -128,7 +128,7 @@ export async function approveEmployeeInvitation(formData: FormData) {
     redirect("/owner/invitations?error=invalid");
   }
 
-  const { supabase } = await requirePlatformOwner();
+  const { supabase } = await requireAdministrator();
   const { error } = await supabase.rpc("owner_approve_employee_invitation", {
     p_invitation_id: invitationId.data,
   });
@@ -146,7 +146,7 @@ export async function rejectEmployeeInvitation(formData: FormData) {
     redirect("/owner/invitations?error=invalid");
   }
 
-  const { supabase } = await requirePlatformOwner();
+  const { supabase } = await requireAdministrator();
   const { error } = await supabase.rpc("owner_reject_employee_invitation", {
     p_invitation_id: invitationId.data,
   });
@@ -172,7 +172,7 @@ export async function updateEmployeeAccess(formData: FormData) {
     redirect("/owner/employees?error=invalid");
   }
 
-  const { supabase } = await requirePlatformOwner();
+  const { supabase } = await requireAdministrator();
   const { error } = await supabase.rpc("owner_update_employee_access", {
     p_employee_record_id: parsed.data.employeeRecordId,
     p_status: parsed.data.status,

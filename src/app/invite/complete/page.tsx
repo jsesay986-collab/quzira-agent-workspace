@@ -37,7 +37,7 @@ export default async function CompleteInvitationPage({
         </h1>
         <p className="mt-2 text-sm leading-6 text-slate-500">
           Your email is verified. Once your password is set, your account will
-          remain pending until the owner approves it.
+          remain pending until an administrator approves it.
         </p>
         {error && (
           <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-sm text-red-800">

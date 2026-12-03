@@ -35,14 +35,14 @@ export default async function AddEmployeePage({
           ← Employee management
         </Link>
         <p className="mt-5 text-[10px] font-bold tracking-[0.15em] text-[#9a8355]">
-          OWNER-ISSUED ACCESS
+          ADMINISTRATOR-ISSUED ACCESS
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#10233f]">
           Add new employee
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           An invitation will be sent after the pending employee record is saved.
-          Employees remain inactive until you approve their verified invitation.
+          Employees remain inactive until an administrator approves their verified invitation.
         </p>
       </header>
 

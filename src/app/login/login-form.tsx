@@ -1,34 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import { ownerLogin, requestOwnerPasswordReset } from "./actions";
+import { requestPasswordReset, unifiedLogin } from "./actions";
 
 const inputClassName =
   "mt-2 block h-11 w-full rounded-md border border-slate-300 px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#9b7c42] focus:ring-2 focus:ring-[#c9a45c]/25";
 
-export default function OwnerLoginForm() {
+export default function UnifiedLoginForm() {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <form action={ownerLogin} className="mt-7 space-y-5">
+    <form action={unifiedLogin} className="mt-7 space-y-5">
       <label className="block text-sm font-medium text-slate-700">
         Email address
         <input
           autoComplete="username"
           className={inputClassName}
+          maxLength={254}
           name="email"
           placeholder="Enter your email address"
           required
           type="email"
         />
       </label>
-
       <label className="block text-sm font-medium text-slate-700">
         Password
         <span className="relative mt-2 block">
           <input
             autoComplete="current-password"
             className={`${inputClassName} pr-16`}
+            maxLength={128}
             name="password"
             required
             type={showPassword ? "text" : "password"}
@@ -44,18 +45,16 @@ export default function OwnerLoginForm() {
           </button>
         </span>
       </label>
-
       <button
         className="h-11 w-full rounded-md bg-[#10233f] px-4 text-sm font-semibold text-white transition hover:bg-[#1b385d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c9a45c]"
         type="submit"
       >
         Sign in securely
       </button>
-
       <div className="text-center">
         <button
-          className="text-sm font-medium text-[#866b3a] underline underline-offset-4 hover:text-[#5c4827] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c9a45c]"
-          formAction={requestOwnerPasswordReset}
+          className="text-sm font-medium text-[#866b3a] underline underline-offset-4 hover:text-[#5c4827]"
+          formAction={requestPasswordReset}
           formNoValidate
           type="submit"
         >

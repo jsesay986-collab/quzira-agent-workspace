@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { saveOwnerPassword } from "./actions";
+import { savePassword } from "./actions";
 
 export const instant = false;
 
-export default async function ResetOwnerPasswordPage({
+export default async function ResetPasswordPage({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string }>;
@@ -26,7 +26,7 @@ export default async function ResetOwnerPasswordPage({
               : "The password could not be updated. Request a fresh reset link."}
           </p>
         )}
-        <form action={saveOwnerPassword} className="mt-6 space-y-4">
+        <form action={savePassword} className="mt-6 space-y-4">
           <label className="block text-sm font-medium text-slate-700">
             New password
             <input
@@ -56,8 +56,8 @@ export default async function ResetOwnerPasswordPage({
             Update password
           </button>
         </form>
-        <Link className="mt-5 inline-block text-sm text-[#866b3a]" href="/owner/login">
-          Return to owner sign in
+        <Link className="mt-5 inline-block text-sm text-[#866b3a]" href="/login">
+          Return to sign in
         </Link>
       </section>
     </main>

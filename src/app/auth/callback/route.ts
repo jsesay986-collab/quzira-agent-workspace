@@ -23,11 +23,11 @@ export async function GET(request: NextRequest) {
   const destination =
     requestedDestination && allowedDestinations.has(requestedDestination)
       ? requestedDestination
-      : "/owner";
+      : "/dashboard";
 
   if (!code) {
     return NextResponse.redirect(
-      new URL("/owner/login?error=link", getSiteUrl()),
+      new URL("/login?error=link", getSiteUrl()),
     );
   }
 
@@ -35,11 +35,9 @@ export async function GET(request: NextRequest) {
   const { error } = await supabase.auth.exchangeCodeForSession(code);
 
   if (error) {
-    const failurePath =
-      destination === "/invite/complete"
-        ? "/login?error=link"
-        : "/owner/login?error=link";
-    return NextResponse.redirect(new URL(failurePath, getSiteUrl()));
+    return NextResponse.redirect(
+      new URL("/login?error=link", getSiteUrl()),
+    );
   }
 
   return NextResponse.redirect(new URL(destination, getSiteUrl()));

@@ -8,17 +8,17 @@ export default function AwaitingApprovalPage() {
           INVITATION VERIFIED
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#10233f]">
-          Waiting for owner approval
+          Waiting for administrator approval
         </h1>
         <p className="mt-3 text-sm leading-6 text-slate-500">
           Your email is verified and your password is set. You can sign in
-          after the QUZIRA owner approves your account.
+          after a QUZIRA administrator approves your account.
         </p>
         <Link
           className="mt-6 inline-flex h-10 items-center rounded-md bg-[#10233f] px-4 text-sm font-semibold text-white"
           href="/login"
         >
-          Go to employee sign in
+          Go to QUZIRA sign in
         </Link>
       </section>
     </main>

@@ -1,7 +1,7 @@
 # QUZIRA Agent Workspace
 
-Internal employee workspace with an owner-only administration area, Supabase
-email/password authentication, employee invitations, and owner approval.
+Internal employee workspace with one Supabase email/password sign-in, a shared
+role-aware dashboard, employee invitations, and administrator approval.
 
 ## Run locally
 
@@ -17,20 +17,23 @@ npm run dev
    (or the legacy anon key), `NEXT_PUBLIC_SITE_URL`, and
    `SUPABASE_SERVICE_ROLE_KEY`. The service-role key is server-only; never add
    a `NEXT_PUBLIC_` prefix to it.
-3. Apply `supabase/migrations/20261203094500_owner_auth_and_invitations.sql`
-   to the project before deploying.
-4. In Supabase Auth, enable email/password, require email confirmation, disable
+3. In Supabase Auth, enable email/password, require email confirmation, disable
    public sign-ups, and configure a production SMTP provider. Set the Auth Site
    URL and allow `${NEXT_PUBLIC_SITE_URL}/auth/callback` as a redirect URL.
-5. Create/invite `jsesay986@gmail.com` from the Supabase dashboard, verify the
-   mailbox, then sign in at `/owner/login`. The first verified owner sign-in
-   initializes the unique owner record in the database.
+4. Ensure the registered `jsesay986@gmail.com` Supabase Auth user has confirmed
+   their email. Apply the migrations in order:
+   `20261203094500_owner_auth_and_invitations.sql`, then
+   `20261203120000_unified_role_based_access.sql`. The second migration
+   associates the confirmed Auth user ID with the administrator profile. It
+   stops without changes if that verified Auth user does not exist.
+5. Sign in at `/login`. The administrator and employees use the same login and
+   dashboard; administrator links and data are role-gated.
 6. Add the same environment variables to Vercel. Add each production or preview
    site URL to Supabase Auth's allowed redirect URLs.
 
-Only the owner can issue employee invitations. Supabase sends the verification
-email; invitees set their password and remain inactive until the owner approves
-their verified invitation in the owner panel.
+Only the administrator can issue and approve employee invitations. Supabase
+sends the verification email; invitees set their password and remain inactive
+until the administrator approves their verified invitation.
 
 ## Validation
 
