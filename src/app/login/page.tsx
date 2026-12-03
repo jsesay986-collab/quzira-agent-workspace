@@ -8,6 +8,8 @@ const errorMessages: Record<string, string> = {
   "approval-required":
     "This account is pending approval, suspended, or not provisioned. Contact your administrator.",
   setup: "Supabase authentication is not configured for this deployment.",
+  "database-setup":
+    "The employee database is not ready. Apply the Supabase migrations, then try again.",
   link: "This authentication link is invalid or has expired. Request a new one.",
   reset: "The password reset email could not be sent. Check Supabase Auth email settings.",
   "reset-email": "Enter a valid email address to request a password reset.",

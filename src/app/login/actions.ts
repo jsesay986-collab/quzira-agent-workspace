@@ -45,8 +45,9 @@ export async function unifiedLogin(formData: FormData) {
     .maybeSingle();
 
   if (profileError) {
+    console.error("Employee profile lookup failed:", profileError.code);
     await supabase.auth.signOut();
-    throw new Error("Unable to verify employee account access.");
+    redirect("/login?error=database-setup");
   }
 
   if (!profile || profile.status !== "active") {

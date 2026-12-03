@@ -1,6 +1,7 @@
 import EmployeeDashboard, {
   type AdminDashboardSummary,
 } from "@/components/employee-dashboard";
+import { redirect } from "next/navigation";
 import { requireActiveEmployee } from "@/lib/auth/owner";
 import { employeeNavigation } from "@/components/layout/workspace-shell";
 
@@ -26,7 +27,12 @@ export default async function DashboardPage({
       await supabase.rpc("is_platform_admin");
 
     if (authorizationError) {
-      throw new Error("Administrator dashboard access could not be verified.");
+      console.error(
+        "Administrator dashboard authorization check failed:",
+        authorizationError.code,
+      );
+      await supabase.auth.signOut();
+      redirect("/login?error=database-setup");
     }
 
     isAdmin = authorizedAdmin;

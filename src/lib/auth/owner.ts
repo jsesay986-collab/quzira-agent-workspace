@@ -33,7 +33,9 @@ export async function requireActiveEmployee() {
     .maybeSingle();
 
   if (profileError) {
-    throw new Error("Unable to verify employee access.");
+    console.error("Employee profile lookup failed:", profileError.code);
+    await supabase.auth.signOut();
+    redirect("/login?error=database-setup");
   }
 
   if (!profile || profile.status !== "active") {
@@ -56,7 +58,9 @@ export async function requireAdministrator() {
   );
 
   if (adminError) {
-    throw new Error("Unable to verify administrator authorization.");
+    console.error("Administrator authorization check failed:", adminError.code);
+    await context.supabase.auth.signOut();
+    redirect("/login?error=database-setup");
   }
 
   if (!isAdmin) {
