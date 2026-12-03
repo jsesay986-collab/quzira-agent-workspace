@@ -29,7 +29,6 @@ export default function OwnerLoginForm() {
           <input
             autoComplete="current-password"
             className={`${inputClassName} pr-16`}
-            minLength={12}
             name="password"
             required
             type={showPassword ? "text" : "password"}

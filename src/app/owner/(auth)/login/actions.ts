@@ -18,7 +18,7 @@ export async function ownerLogin(formData: FormData) {
     .toLowerCase();
   const password = String(formData.get("password") ?? "");
 
-  if (email !== OWNER_EMAIL || password.length < 12) {
+  if (email !== OWNER_EMAIL || password.length === 0) {
     redirect("/owner/login?error=credentials");
   }
 
