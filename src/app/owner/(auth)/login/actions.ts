@@ -24,7 +24,7 @@ export async function ownerLogin(formData: FormData) {
 
   const supabase = await createSupabaseServerClient();
   const { error: signInError } = await supabase.auth.signInWithPassword({
-    email: OWNER_EMAIL,
+    email,
     password,
   });
 
@@ -53,15 +53,24 @@ export async function ownerLogin(formData: FormData) {
   redirect("/owner");
 }
 
-export async function requestOwnerPasswordReset() {
+export async function requestOwnerPasswordReset(formData: FormData) {
   if (!hasSupabasePublicConfig() || !process.env.NEXT_PUBLIC_SITE_URL) {
     redirect("/owner/login?error=setup");
   }
 
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  if (!email) {
+    redirect("/owner/login?error=reset-email");
+  }
+
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(OWNER_EMAIL, {
-    redirectTo: `${getSiteUrl()}/auth/callback?next=/owner/reset-password`,
-  });
+  const { error } = email === OWNER_EMAIL
+    ? await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${getSiteUrl()}/auth/callback?next=/owner/reset-password`,
+      })
+    : { error: null };
 
   if (error) {
     redirect("/owner/login?error=reset");
